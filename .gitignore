@@ -8,3 +8,4 @@ __pycache__/
 /state/.cache/
 /release-assets/
 /release-notes.md
+/hma-debug.keystore

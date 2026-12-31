@@ -167,28 +167,35 @@ jobs:
           ls "$SDK/platforms" 2>/dev/null || true
           ls "$SDK/build-tools" 2>/dev/null || true
 
-      - name: 准备 local.properties
-        run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          {
-            echo "sdk.dir=$SDK"
-            echo "officialBuild=false"
-          } > vendor/local.properties
-
-      - name: 生成 debug 签名密钥
+      - name: 生成签名密钥
         run: |
           set -euo pipefail
-          KS="$HOME/.android/debug.keystore"
-          mkdir -p "$HOME/.android"
+          KS="$GITHUB_WORKSPACE/hma-debug.keystore"
           if [ -f "$KS" ]; then
-            echo "[info] debug.keystore 已存在"
+            echo "[info] 签名密钥已存在"
           else
             keytool -genkeypair -v \
               -keystore "$KS" -storepass android -keypass android \
               -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-            echo "[ok] 已生成 debug.keystore"
+              -dname "CN=HMA Debug,O=HMA,C=CN" >/dev/null
+            echo "[ok] 已生成 hma-debug.keystore"
           fi
+          keytool -list -keystore "$KS" -storepass android -alias androiddebugkey | tail -n 2
+
+      - name: 准备 local.properties
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          {
+            echo "sdk.dir=$SDK"
+            echo "officialBuild=true"
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+            echo "fileDir=$GITHUB_WORKSPACE/hma-debug.keystore"
+          } > vendor/local.properties
+          echo "[ok] local.properties 已写入（含显式签名配置）"
+          cat vendor/local.properties
 
       - name: Gradle 缓存
         uses: actions/cache@v4
@@ -222,7 +229,7 @@ jobs:
           [ -f "$NATIVE" ]  || { echo "::error::缺少 arm64-v8a.so"; exit 1; }
           [ -f "$HELPER" ]  || { echo "::error::缺少 migration helper dex"; exit 1; }
           mkdir -p release-input
-          keytool -exportcert -keystore "$HOME/.android/debug.keystore" \
+          keytool -exportcert -keystore "$GITHUB_WORKSPACE/hma-debug.keystore" \
             -alias androiddebugkey -storepass android \
             -file release-input/manager-cert.der
           python3 publication/package_module.py \
