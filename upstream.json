@@ -1,0 +1,12 @@
+{
+  "repo": "https://github.com/qiulai22/hma-oss-uid.git",
+  "branch": "master",
+  "submodules": true,
+  "build_command": "python3 build_uid_native.py && chmod +x gradlew && ./gradlew :zygote:assembleRelease :app:assembleRelease --no-daemon --stacktrace",
+  "artifact_globs": [
+    "app/build/outputs/apk/release/*.apk",
+    "zygote/build/outputs/apk/release/*.apk",
+    "uid-native/build/*.so"
+  ],
+  "artifact_name": "HMA-STRIPLOGS"
+}

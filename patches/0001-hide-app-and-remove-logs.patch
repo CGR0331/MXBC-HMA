@@ -1,0 +1,501 @@
+diff --git a/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/HomeFragment.kt b/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/HomeFragment.kt
+index 85817d4..8b0311b 100644
+--- a/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/HomeFragment.kt
++++ b/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/HomeFragment.kt
+@@ -235,13 +235,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
+             }
+         }
+ 
+-        with(binding.navLogs) {
+-            text1.text = getString(R.string.title_logs)
+-            icon.setImageResource(R.drawable.outline_assignment_24)
+-            root.setOnClickListener {
+-                navigate(R.id.nav_logs)
+-            }
+-        }
++        // MXBC: 日志功能整体移除，首页隐藏日志入口
++        binding.navLogs.root.isVisible = false
+ 
+         with(binding.navSettings) {
+             text1.text = getString(R.string.title_settings)
+@@ -378,8 +373,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
+                             ServiceClient.serviceVersionName ?: serviceVersion.toString(),
+                         )
+                     filterCount.visibility = View.VISIBLE
+-                    filterCount.text =
+-                        getString(R.string.home_xposed_filter_count, ServiceClient.filterCount)
++                    // MXBC: 固定显示工作状态，不再展示拦截次数
++                    filterCount.text = getString(R.string.home_xposed_filter_count)
+                 }
+             } else {
+                 setStatusIcon(R.drawable.sentiment_very_dissatisfied_24px)
+@@ -398,7 +393,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
+         binding.manageTemplates.root.isVisible = isHooks
+         binding.managePresets.root.isVisible = isHooks
+         binding.navBulkConfigWizard.root.isVisible = isHooks
+-        binding.navLogs.root.isVisible = isWorking
++        binding.navLogs.root.isVisible = false // MXBC: 日志入口永久隐藏
+         binding.navSettings.root.isVisible = isWorking
+         (binding.backupConfig.parent as ViewGroup).isVisible = isHooks
+     }
+diff --git a/app/src/main/res/values-ar-rSA/strings.xml b/app/src/main/res/values-ar-rSA/strings.xml
+index 3835dae..8437d44 100644
+--- a/app/src/main/res/values-ar-rSA/strings.xml
++++ b/app/src/main/res/values-ar-rSA/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">الإضافة غير مفعلة</string>
+     <string name="home_xposed_service_on">خدمة النظام تعمل [%s]</string>
+     <string name="home_xposed_service_off">خدمة النظام متوقفة</string>
+-    <string name="home_xposed_filter_count">HMA-OSS قام بتصفية إجمالي %d من الطلبات</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">الإدارة</string>
+     <string name="home_backup_and_restore">حفظ نسخة &amp; استعادة نسخة</string>
+     <string name="home_backup_config">نسخ احتياطي للإعدادات</string>
+diff --git a/app/src/main/res/values-cs-rCZ/strings.xml b/app/src/main/res/values-cs-rCZ/strings.xml
+index 8da1ff9..0a89425 100644
+--- a/app/src/main/res/values-cs-rCZ/strings.xml
++++ b/app/src/main/res/values-cs-rCZ/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modul není aktivován</string>
+     <string name="home_xposed_service_on">Systémová služba běží [%s]</string>
+     <string name="home_xposed_service_off">Systémová služba neběží</string>
+-    <string name="home_xposed_filter_count">HMA-OSS odfiltroval celkem %d požadavků</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Spravovat</string>
+     <string name="home_backup_and_restore">Záloha &amp; Obnovení</string>
+     <string name="home_backup_config">Konfigurace zálohování</string>
+diff --git a/app/src/main/res/values-de-rDE/strings.xml b/app/src/main/res/values-de-rDE/strings.xml
+index 60407c4..f85a6a1 100644
+--- a/app/src/main/res/values-de-rDE/strings.xml
++++ b/app/src/main/res/values-de-rDE/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modul nicht aktiviert</string>
+     <string name="home_xposed_service_on">System Service läuft [%s]</string>
+     <string name="home_xposed_service_off">System Service läuft nicht</string>
+-    <string name="home_xposed_filter_count">HMA-OSS hat insgesamt %d Anfragen gefiltert</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Verwalten</string>
+     <string name="home_backup_and_restore">Sichern &amp; Wiederherstellen</string>
+     <string name="home_backup_config">Sichern</string>
+diff --git a/app/src/main/res/values-el-rGR/strings.xml b/app/src/main/res/values-el-rGR/strings.xml
+index 9dd63f8..11cc118 100644
+--- a/app/src/main/res/values-el-rGR/strings.xml
++++ b/app/src/main/res/values-el-rGR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Μη Ενεργοποιημένη Ενότητα</string>
+     <string name="home_xposed_service_on">Η υπηρεσία συστήματος εκτελείται [%s]</string>
+     <string name="home_xposed_service_off">Η υπηρεσία συστήματος δεν εκτελείται</string>
+-    <string name="home_xposed_filter_count">Το HMA-OSS έχει φιλτράρει συνολικά %d αιτήματα</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Διαχείριση</string>
+     <string name="home_backup_and_restore">Αντίγραφο ασφαλείας &amp; Επαναφορά</string>
+     <string name="home_backup_config">Αντίγραφο ασφαλείας διαμόρφωσης</string>
+diff --git a/app/src/main/res/values-es-rES/strings.xml b/app/src/main/res/values-es-rES/strings.xml
+index ed1be28..b90f7d8 100644
+--- a/app/src/main/res/values-es-rES/strings.xml
++++ b/app/src/main/res/values-es-rES/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Módulo No Activado</string>
+     <string name="home_xposed_service_on">Servicio del sistema ejecutándose [%s]</string>
+     <string name="home_xposed_service_off">El servicio del sistema no se está ejecutando</string>
+-    <string name="home_xposed_filter_count">HMA-OSS ha filtrado un total de %d solicitudes</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Administrar</string>
+     <string name="home_backup_and_restore">Copia de seguridad&amp; Restaurar</string>
+     <string name="home_backup_config">Exportar configuración</string>
+diff --git a/app/src/main/res/values-fa-rIR/strings.xml b/app/src/main/res/values-fa-rIR/strings.xml
+index 4c1fddd..12bd00a 100644
+--- a/app/src/main/res/values-fa-rIR/strings.xml
++++ b/app/src/main/res/values-fa-rIR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">ماژول فعال نشده</string>
+     <string name="home_xposed_service_on">سرویس سیستم درحال اجرا [%s]</string>
+     <string name="home_xposed_service_off">سرویس سیستم درحال اجرا نیست</string>
+-    <string name="home_xposed_filter_count">HMA-OSS در مجموع %d درخواست را فیلتر کرده است</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">مدیریت</string>
+     <string name="home_backup_and_restore">پشتیبان گیری &amp; بازیابی</string>
+     <string name="home_backup_config">پشتیبان گیری پیکربندی</string>
+diff --git a/app/src/main/res/values-fr-rFR/strings.xml b/app/src/main/res/values-fr-rFR/strings.xml
+index ba51a23..cba2d20 100644
+--- a/app/src/main/res/values-fr-rFR/strings.xml
++++ b/app/src/main/res/values-fr-rFR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Module désactivé</string>
+     <string name="home_xposed_service_on">Service système en cours d\'exécution[%s]</string>
+     <string name="home_xposed_service_off">Service système arrêté</string>
+-    <string name="home_xposed_filter_count">HMA-OSS a filtré un total de %d requêtes</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Gérer</string>
+     <string name="home_backup_and_restore">Sauvegarde &amp; restauration</string>
+     <string name="home_backup_config">Sauvegarde</string>
+diff --git a/app/src/main/res/values-in-rID/strings.xml b/app/src/main/res/values-in-rID/strings.xml
+index 0ac3d1a..b71703d 100644
+--- a/app/src/main/res/values-in-rID/strings.xml
++++ b/app/src/main/res/values-in-rID/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modul Tidak Aktif</string>
+     <string name="home_xposed_service_on">Layanan sistem berjalan [%s]</string>
+     <string name="home_xposed_service_off">Layanan sistem tidak berjalan</string>
+-    <string name="home_xposed_filter_count">HMA-OSS telah memfilter total %d permintaan</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Kelola</string>
+     <string name="home_backup_and_restore">Cadangkan &amp; Pulihkan</string>
+     <string name="home_backup_config">Cadangkan konfig</string>
+diff --git a/app/src/main/res/values-it-rIT/strings.xml b/app/src/main/res/values-it-rIT/strings.xml
+index 3f359f5..6b2a226 100644
+--- a/app/src/main/res/values-it-rIT/strings.xml
++++ b/app/src/main/res/values-it-rIT/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modulo non attivato</string>
+     <string name="home_xposed_service_on">Servizio di sistema in esecuzione [%s]</string>
+     <string name="home_xposed_service_off">Servizio di sistema stoppato</string>
+-    <string name="home_xposed_filter_count">HMA-OSS ha filtrato in totale %d richieste</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Gestisci</string>
+     <string name="home_backup_and_restore">Indietro &amp; Ripristina</string>
+     <string name="home_backup_config">Backup configurazione</string>
+diff --git a/app/src/main/res/values-iw-rIL/strings.xml b/app/src/main/res/values-iw-rIL/strings.xml
+index d3e761e..b766ca4 100644
+--- a/app/src/main/res/values-iw-rIL/strings.xml
++++ b/app/src/main/res/values-iw-rIL/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Module Not Activated</string>
+     <string name="home_xposed_service_on">System service running [%s]</string>
+     <string name="home_xposed_service_off">System service not running</string>
+-    <string name="home_xposed_filter_count">HMA-OSS has filtered total %d requests</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Manage</string>
+     <string name="home_backup_and_restore">Backup &amp; Restore</string>
+     <string name="home_backup_config">Backup config</string>
+diff --git a/app/src/main/res/values-ja-rJP/strings.xml b/app/src/main/res/values-ja-rJP/strings.xml
+index de7ebf7..3b39c2f 100644
+--- a/app/src/main/res/values-ja-rJP/strings.xml
++++ b/app/src/main/res/values-ja-rJP/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">モジュールは無効です</string>
+     <string name="home_xposed_service_on">システムサービスが実行中 [%s]</string>
+     <string name="home_xposed_service_off">システムサービスは実行されていません</string>
+-    <string name="home_xposed_filter_count">HMA-OSS は合計 %d 件のリクエストをフィルタリングしました</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">管理</string>
+     <string name="home_backup_and_restore">バックアップ &amp; 復元</string>
+     <string name="home_backup_config">バックアップ</string>
+diff --git a/app/src/main/res/values-ko-rKR/strings.xml b/app/src/main/res/values-ko-rKR/strings.xml
+index c96b693..84c7865 100644
+--- a/app/src/main/res/values-ko-rKR/strings.xml
++++ b/app/src/main/res/values-ko-rKR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">모듈 활성화되지 않음</string>
+     <string name="home_xposed_service_on">시스템 서비스 실행 중 [%s]</string>
+     <string name="home_xposed_service_off">시스템 서비스 실행 중지</string>
+-    <string name="home_xposed_filter_count">HMA-OSS가 총 %d개의 요청을 필터링했습니다.</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">관리</string>
+     <string name="home_backup_and_restore">백업 &amp; 복원</string>
+     <string name="home_backup_config">설정 백업</string>
+diff --git a/app/src/main/res/values-nl-rNL/strings.xml b/app/src/main/res/values-nl-rNL/strings.xml
+index 46d96ee..1906b2c 100644
+--- a/app/src/main/res/values-nl-rNL/strings.xml
++++ b/app/src/main/res/values-nl-rNL/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Module Niet Geactiveerd</string>
+     <string name="home_xposed_service_on">Systeem Service Actief [%s]</string>
+     <string name="home_xposed_service_off">Systeem Service Niet Actief</string>
+-    <string name="home_xposed_filter_count">HMA-OSS Heeft gefilterd Totaal %d verzoeken</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Beheren</string>
+     <string name="home_backup_and_restore">Configuratie &amp;amp back-up herstellen</string>
+     <string name="home_backup_config">Backup config</string>
+diff --git a/app/src/main/res/values-no-rNO/strings.xml b/app/src/main/res/values-no-rNO/strings.xml
+index acd1149..5787cb1 100644
+--- a/app/src/main/res/values-no-rNO/strings.xml
++++ b/app/src/main/res/values-no-rNO/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modul ikke aktivert</string>
+     <string name="home_xposed_service_on">System service funker [%s]</string>
+     <string name="home_xposed_service_off">System service funker ikke</string>
+-    <string name="home_xposed_filter_count">Hma har filtrert %d forespørsler</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Manage</string>
+     <string name="home_backup_and_restore">Backup &amp; Restore</string>
+     <string name="home_backup_config">Backup config</string>
+diff --git a/app/src/main/res/values-pl-rPL/strings.xml b/app/src/main/res/values-pl-rPL/strings.xml
+index 41e4afb..8b322f2 100644
+--- a/app/src/main/res/values-pl-rPL/strings.xml
++++ b/app/src/main/res/values-pl-rPL/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Moduł nie aktywowany</string>
+     <string name="home_xposed_service_on">Uruchomiono usługę systemową [%s]</string>
+     <string name="home_xposed_service_off">Usługa systemowa nie jest uruchomiona</string>
+-    <string name="home_xposed_filter_count">HMA-OSS przefiltrowało %d zapytań</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Zarządzaj</string>
+     <string name="home_backup_and_restore">Backup i przywracanie</string>
+     <string name="home_backup_config">Backup konfiguracji</string>
+diff --git a/app/src/main/res/values-pt-rBR/strings.xml b/app/src/main/res/values-pt-rBR/strings.xml
+index 1d46f02..296068a 100644
+--- a/app/src/main/res/values-pt-rBR/strings.xml
++++ b/app/src/main/res/values-pt-rBR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Módulo não ativado</string>
+     <string name="home_xposed_service_on">Serviço do sistema funcionando [%s]</string>
+     <string name="home_xposed_service_off">Serviço do sistema não está funcionando</string>
+-    <string name="home_xposed_filter_count">HMA-OSS filtrou no total %d pedidos</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Gerenciar</string>
+     <string name="home_backup_and_restore">Backup &amp; Restaurar</string>
+     <string name="home_backup_config">Backup</string>
+diff --git a/app/src/main/res/values-pt-rPT/strings.xml b/app/src/main/res/values-pt-rPT/strings.xml
+index b540628..8fd19ae 100644
+--- a/app/src/main/res/values-pt-rPT/strings.xml
++++ b/app/src/main/res/values-pt-rPT/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Módulo não ativado</string>
+     <string name="home_xposed_service_on">Serviço do sistema em execução [%s]</string>
+     <string name="home_xposed_service_off">Serviço do sistema parado</string>
+-    <string name="home_xposed_filter_count">HMA-OSS filtrou um total de %d pedidos</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Gerir</string>
+     <string name="home_backup_and_restore">Backup &amp; Restauro</string>
+     <string name="home_backup_config">Backup da configuração</string>
+diff --git a/app/src/main/res/values-ro-rRO/strings.xml b/app/src/main/res/values-ro-rRO/strings.xml
+index 3a119eb..6f234a4 100644
+--- a/app/src/main/res/values-ro-rRO/strings.xml
++++ b/app/src/main/res/values-ro-rRO/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modul Dezactivat</string>
+     <string name="home_xposed_service_on">Serviciul de sistem rulează [%s]</string>
+     <string name="home_xposed_service_off">Serviciul de sistem nu funcționează</string>
+-    <string name="home_xposed_filter_count">HMA-SSS a filtrat in total %d cereri</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Gestionează</string>
+     <string name="home_backup_and_restore">Copie de rezervă &amp; Restaurare</string>
+     <string name="home_backup_config">Copie de rezervă configurație</string>
+diff --git a/app/src/main/res/values-ru-rRU/strings.xml b/app/src/main/res/values-ru-rRU/strings.xml
+index ac207b5..2926a05 100644
+--- a/app/src/main/res/values-ru-rRU/strings.xml
++++ b/app/src/main/res/values-ru-rRU/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Модуль не активирован</string>
+     <string name="home_xposed_service_on">Системная служба работает [%s]</string>
+     <string name="home_xposed_service_off">Системная служба не работает</string>
+-    <string name="home_xposed_filter_count">HMA-OSS отфильтровал всего %d запросов</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Управление</string>
+     <string name="home_backup_and_restore">Экспорт &amp; Импорт</string>
+     <string name="home_backup_config">Экспорт</string>
+diff --git a/app/src/main/res/values-th-rTH/strings.xml b/app/src/main/res/values-th-rTH/strings.xml
+index 0ce6b95..c6004f1 100644
+--- a/app/src/main/res/values-th-rTH/strings.xml
++++ b/app/src/main/res/values-th-rTH/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">โมดูลยังไม่ได้เปิดใช้งาน</string>
+     <string name="home_xposed_service_on">บริการระบบกำลังทำงาน [%s]</string>
+     <string name="home_xposed_service_off">บริการระบบไม่ทำงาน</string>
+-    <string name="home_xposed_filter_count">HMA-OSS ได้กรองคำขอทั้งหมด %d รายการ</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">จัดการ</string>
+     <string name="home_backup_and_restore">สำรองข้อมูลและกู้คืน</string>
+     <string name="home_backup_config">สำรองการตั้งค่า</string>
+diff --git a/app/src/main/res/values-tr-rTR/strings.xml b/app/src/main/res/values-tr-rTR/strings.xml
+index 3248d1c..e59ba0c 100644
+--- a/app/src/main/res/values-tr-rTR/strings.xml
++++ b/app/src/main/res/values-tr-rTR/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Modül Etkin Değil</string>
+     <string name="home_xposed_service_on">Sistem servisi çalışıyor [%s]</string>
+     <string name="home_xposed_service_off">Sistem servisi çalışmıyor</string>
+-    <string name="home_xposed_filter_count">HMA-OSS toplam %d isteği filtreledi</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Yönet</string>
+     <string name="home_backup_and_restore">Yedekle &amp; Geri Yükle</string>
+     <string name="home_backup_config">Yedekle</string>
+diff --git a/app/src/main/res/values-uk-rUA/strings.xml b/app/src/main/res/values-uk-rUA/strings.xml
+index bfeece3..515f85b 100644
+--- a/app/src/main/res/values-uk-rUA/strings.xml
++++ b/app/src/main/res/values-uk-rUA/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Модуль не активовано</string>
+     <string name="home_xposed_service_on">Системна служба працює [%s]</string>
+     <string name="home_xposed_service_off">Системна служба не працює</string>
+-    <string name="home_xposed_filter_count">HMA-OSS відфільтрував %d запитів</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Керувати</string>
+     <string name="home_backup_and_restore">Резервне копіювання &amp; Відновлення</string>
+     <string name="home_backup_config">Налаштування резервного копіювання</string>
+diff --git a/app/src/main/res/values-vi-rVN/strings.xml b/app/src/main/res/values-vi-rVN/strings.xml
+index 47915be..5e9c0a3 100644
+--- a/app/src/main/res/values-vi-rVN/strings.xml
++++ b/app/src/main/res/values-vi-rVN/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">Mô-đun chưa Kích hoạt</string>
+     <string name="home_xposed_service_on">Dịch vụ hệ thống đang chạy [%s]</string>
+     <string name="home_xposed_service_off">Dịch vụ hệ thống đang không chạy</string>
+-    <string name="home_xposed_filter_count">HMA-OSS đã lọc tổng cộng %d yêu cầu</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Quản lý</string>
+     <string name="home_backup_and_restore">Sao lưu &amp; Khôi phục</string>
+     <string name="home_backup_config">Sao lưu cấu hình</string>
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 2793a3e..2c883e7 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -56,7 +56,7 @@
+     <string name="home_xposed_not_activated">模块未激活</string>
+     <string name="home_xposed_service_on">系统服务运行中 [%s]</string>
+     <string name="home_xposed_service_off">系统服务未运行</string>
+-    <string name="home_xposed_filter_count">HMA-OSS 进行了 %d 次拦截</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">管理</string>
+     <string name="home_backup_and_restore">备份 &amp; 还原</string>
+     <string name="home_backup_config">备份配置</string>
+diff --git a/app/src/main/res/values-zh-rTW/strings.xml b/app/src/main/res/values-zh-rTW/strings.xml
+index 2a0d471..3d94d7a 100644
+--- a/app/src/main/res/values-zh-rTW/strings.xml
++++ b/app/src/main/res/values-zh-rTW/strings.xml
+@@ -36,7 +36,7 @@
+     <string name="home_xposed_not_activated">模組未啟用</string>
+     <string name="home_xposed_service_on">系統服務正在執行 [%s]</string>
+     <string name="home_xposed_service_off">系統服務未執行</string>
+-    <string name="home_xposed_filter_count">隱藏應用列表已經執行了 %d 次的攔截</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">管理</string>
+     <string name="home_backup_and_restore">備份 &amp; 還原</string>
+     <string name="home_backup_config">備份設定</string>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 63ee64f..e34fedd 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name" translatable="false">HMA-OSS UID</string>
++    <string name="app_name" translatable="false">隐藏应用</string>
+ 
+     <string name="uid_filter_per_app">UID filtering</string>
+     <string name="uid_filter_per_app_single_summary">Takes effect after closing and reopening the target app</string>
+@@ -61,7 +61,7 @@
+     <string name="home_xposed_not_activated">Module Not Activated</string>
+     <string name="home_xposed_service_on">System service running [%s]</string>
+     <string name="home_xposed_service_off">System service not running</string>
+-    <string name="home_xposed_filter_count">HMA-OSS has filtered total %d requests</string>
++    <string name="home_xposed_filter_count">HMA-OSS UID 正在工作</string>
+     <string name="home_manage">Manage</string>
+     <string name="home_backup_and_restore">Backup &amp; Restore</string>
+     <string name="home_backup_config">Backup config</string>
+diff --git a/app/src/main/res/xml/settings.xml b/app/src/main/res/xml/settings.xml
+index 4d7d9ba..1d11803 100644
+--- a/app/src/main/res/xml/settings.xml
++++ b/app/src/main/res/xml/settings.xml
+@@ -107,11 +107,6 @@
+             android:icon="@drawable/outline_storage_24"
+             android:key="dataIsolation"
+             android:title="@string/settings_data_isolation" />
+-        <Preference
+-            app:widgetLayout="@layout/preference_sub_menu_indicator"
+-            android:icon="@drawable/inbox_text_24"
+-            android:key="logging"
+-            android:title="@string/settings_logging" />
+     </PreferenceCategory>
+ 
+     <PreferenceCategory android:title="@string/settings_service">
+diff --git a/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/service/HMAService.kt b/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/service/HMAService.kt
+index 1e33b83..a6c48f5 100644
+--- a/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/service/HMAService.kt
++++ b/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/service/HMAService.kt
+@@ -212,7 +212,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+             )
+         }
+ 
+-        val logDir = File(dataDir, "log").apply { mkdirs() }
++        // MXBC: 日志目录不再创建
++        val logDir = File(dataDir, "log")
+         configFile = File(dataDir, "config.json")
+         presetCacheFileOld = File(dataDir, "preset_cache.json")
+         presetCacheFileNew = File(dataDir, "preset_cache_v2.json")
+@@ -230,9 +231,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+             }
+         }
+ 
+-        clearLogs()
+-
+-        logcatAvailable = true
++        // MXBC: 启动时不再初始化/创建日志文件
++        logcatAvailable = false
+         logI(TAG) { "Data dir: $dataDir" }
+ 
+         try {
+@@ -599,14 +599,9 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+         return true
+     }
+ 
++    @Suppress("UNUSED_PARAMETER")
+     fun addLog(parsedMsg: String) = runCatching {
+-        if (!ensureManagerWorkModeOK(true)) return@runCatching
+-
+-        synchronized(loggerLock) {
+-            if (!logcatAvailable) return@runCatching
+-            if (logFile.length() / 1024 > maxLogSize) clearLogs()
+-            logFile.appendText(parsedMsg)
+-        }
++        // MXBC: 日志写入已禁用
+     }
+ 
+     private val maxLogSize get() = getConfig().let {
+@@ -692,13 +687,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+     override fun getFilterCount() = dataHolder.totalFilterCount
+ 
+     override fun clearLogs() {
+-        if (!ensureManagerWorkModeOK()) return
+-
+-        synchronized(loggerLock) {
+-            oldLogFile.delete()
+-            logFile.renameTo(oldLogFile)
+-            logFile.createNewFile()
+-        }
++        // MXBC: 日志文件不再创建、不再轮转
+     }
+ 
+     override fun handlePackageEvent(eventType: String?, packageName: String?, extras: Bundle?) {
+@@ -828,7 +817,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+         return readableVariables.sorted().toTypedArray()
+     }
+ 
+-    override fun getLogFileLocation(): String = logFile.absolutePath
++    override fun getLogFileLocation(): String = ""
+ 
+     private fun reloadPresets(fromScratch: Boolean) {
+         logI(TAG) { "Reloading presets " + if (fromScratch) "from scratch" else "over cache" }
+@@ -890,8 +879,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
+     override fun readFD(type: Int): ParcelFileDescriptor {
+         return when (type) {
+             PARCEL_TYPE_LOG -> {
+-                ensureFileIsRW(logFile, false)
+-                ParcelFileDescriptor.open(logFile, ParcelFileDescriptor.MODE_READ_ONLY)
++                // MXBC: 日志读取接口已停用
++                throw RemoteException("log disabled")
+             }
+             PARCEL_TYPE_CONFIG -> {
+                 ParcelFileDescriptor.open(configFile, ParcelFileDescriptor.MODE_READ_ONLY)
+diff --git a/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/util/Logcat.kt b/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/util/Logcat.kt
+index fc95a77..228dedb 100644
+--- a/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/util/Logcat.kt
++++ b/zygote/src/main/java/org/frknkrc44/hma_oss/zygote/util/Logcat.kt
+@@ -41,13 +41,10 @@ object Logcat {
+     @JvmStatic
+     fun logELegacy(tag: String, msg: String, cause: Throwable?) = logE(tag, cause) { msg }
+ 
++    @Suppress("UNUSED_PARAMETER")
+     inline fun logWithLevel(level: Int, tag: String, cause: Throwable? = null, msg: () -> String) {
+-        val config = service?.getConfig()
+-        if (level != Log.ERROR && config?.errorOnlyLog == true) return
+-        if (level <= Log.DEBUG && config?.detailLog == false) return
+-        if (level == Log.VERBOSE && !BuildConfig.DEBUG) return
+-
+-        logWithLevelInternal(level, tag, cause, msg())
++        // MXBC: 日志总开关——不输出 logcat，也不写任何日志文件
++        return
+     }
+ 
+     @PublishedApi

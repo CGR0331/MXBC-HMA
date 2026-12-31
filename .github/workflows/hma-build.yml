@@ -1,0 +1,186 @@
+name: HMA去掉日志构建
+
+on:
+  workflow_dispatch:
+    inputs:
+      strip_mode:
+        description: 去日志方式（r8+Kotlin/Java 规则；r8+native 再加 native 宏静音；all+source 更彻底）
+        type: choice
+        options:
+          - r8
+          - r8+native
+          - all+source
+        default: r8+native
+      upstream_ref:
+        description: 上游分支（留空则用 upstream.json 的 branch）
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      upstream_sha:
+        description: 上游 commit sha
+        type: string
+        required: false
+        default: ""
+      strip_mode:
+        description: 去日志方式
+        type: string
+        required: false
+        default: "r8+native"
+  push:
+    paths:
+      - "patches/**"
+      - "scripts/**"
+      - "upstream.json"
+      - ".github/workflows/hma-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hma-strip-logs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 去日志编译 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      STRIP_MODE: ${{ inputs.strip_mode || 'r8+native' }}
+      UPSTREAM_INPUT_SHA: ${{ inputs.upstream_sha || '' }}
+      UPSTREAM_INPUT_REF: ${{ github.event.inputs.upstream_ref || '' }}
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 设置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 同步上游代码
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if [ -n "$UPSTREAM_INPUT_REF" ]; then
+            jq --arg b "$UPSTREAM_INPUT_REF" '.branch = $b' upstream.json > u.tmp
+            mv u.tmp upstream.json
+            echo "[info] 本次使用上游分支: $UPSTREAM_INPUT_REF"
+          fi
+          OUT="$(bash scripts/sync-upstream.sh 2>&1 || true)"
+          printf '%s\n' "$OUT"
+          SHA="$(printf '%s\n' "$OUT" | sed -n 's/^\[kv\] upstream_sha=//p' | tail -n 1)"
+          echo "UPSTREAM_SHA=$SHA" >> "$GITHUB_ENV"
+          [ -n "$SHA" ] && echo "[ok] 上游 sha=$SHA"
+
+      - name: 校验 vendor 内容
+        run: |
+          if [ -z "$(ls -A vendor 2>/dev/null)" ]; then
+            echo "::error::vendor/ 为空，上游同步失败且仓库内无缓存代码"
+            exit 1
+          fi
+          echo "[ok] vendor 文件数: $(find vendor -type f | wc -l)"
+
+      - name: 记录上游 sha
+        run: |
+          if [ -z "${UPSTREAM_SHA:-}" ]; then
+            UPSTREAM_SHA="$(cat vendor/.upstream-sha 2>/dev/null || echo unknown)"
+            echo "UPSTREAM_SHA=$UPSTREAM_SHA" >> "$GITHUB_ENV"
+          fi
+          echo "[info] 构建基线上游: $UPSTREAM_SHA"
+
+      - name: 套用补丁
+        run: bash scripts/apply-patches.sh
+
+      - name: 去日志处理
+        run: |
+          echo "[info] 去日志模式: ${STRIP_MODE:-r8+native}"
+          bash scripts/strip-logs.sh "${STRIP_MODE:-r8+native}"
+
+      - name: 选择 Android NDK
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          NDK_DIR="$(ls -d "$SDK"/ndk/27.* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$NDK_DIR" ]; then
+            echo "[warn] runner 未装 NDK 27.x，尝试用 sdkmanager 安装"
+            yes | "$SDK"/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+            "$SDK"/cmdline-tools/latest/bin/sdkmanager "ndk;27.2.12479018" >/dev/null 2>&1 || true
+            NDK_DIR="$(ls -d "$SDK"/ndk/27.* 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [ -z "$NDK_DIR" ]; then
+            echo "::error::NDK 27.x 不可用，uid-native 无法编译"
+            exit 1
+          fi
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "[ok] NDK: $NDK_DIR"
+
+      - name: 准备 local.properties
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          {
+            echo "sdk.dir=$SDK"
+            echo "officialBuild=false"
+          } > vendor/local.properties
+          echo "[ok] local.properties 已写入"
+
+      - name: 生成 debug 签名密钥
+        run: |
+          set -euo pipefail
+          KS="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          if [ -f "$KS" ]; then
+            echo "[info] debug.keystore 已存在，直接复用"
+          else
+            keytool -genkeypair -v \
+              -keystore "$KS" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+            echo "[ok] 已生成 debug.keystore"
+          fi
+          keytool -list -keystore "$KS" -storepass android -alias androiddebugkey | tail -n 2
+
+      - name: Gradle 缓存
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: hma-gradle-${{ runner.os }}-${{ hashFiles('vendor/gradle/wrapper/gradle-wrapper.properties', 'vendor/gradle/libs.versions.toml', 'vendor/**/*.gradle.kts') }}
+          restore-keys: |
+            hma-gradle-${{ runner.os }}-
+
+      - name: 编译（native + APK）
+        run: bash scripts/build.sh
+
+      - name: 收集产物
+        run: bash scripts/collect-artifacts.sh
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMA-STRIPLOGS-${{ github.run_number }}
+          path: out/**
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 写构建记录
+        run: bash scripts/record-build.sh
+
+      - name: 提交构建记录
+        continue-on-error: true
+        run: |
+          git config user.name "mxbc-bot"
+          git config user.email "mxbc-bot@users.noreply.github.com"
+          git add build-meta.json CHANGELOG.md state/upstream-sha.txt
+          SHORT="$(printf '%s' "${UPSTREAM_SHA:-unknown}" | cut -c1-8)"
+          git commit -m "chore: HMA去日志构建 ${GITHUB_RUN_NUMBER} @ ${SHORT}" || echo "[info] 无待提交内容"
+          git push

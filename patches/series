@@ -1,0 +1,4 @@
+# 严格按顺序应用，一行一个补丁文件名（相对 patches/ 目录）
+# 示例（默认注释，取消注释并确保文件存在即可启用）：
+# 0001-example.patch
+0001-hide-app-and-remove-logs.patch

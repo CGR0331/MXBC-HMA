@@ -1,0 +1,52 @@
+name: 上游更新检查
+
+# 只做两件事：比对上游最新提交、发现变化就调用「HMA去掉日志构建」
+# 仓库里不保存上游源码，构建时才现场拉取
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: mxbc-upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      upstream_sha: ${{ steps.check.outputs.upstream_sha }}
+      last_sha: ${{ steps.check.outputs.last_sha }}
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 比对上游最新提交
+        id: check
+        run: bash scripts/check-upstream.sh
+
+      - name: 结果摘要
+        run: |
+          echo "上游最新: ${{ steps.check.outputs.upstream_sha }}"
+          echo "上次构建: ${{ steps.check.outputs.last_sha }}"
+          echo "是否变化: ${{ steps.check.outputs.changed }}"
+
+  build:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/hma-build.yml
+    with:
+      upstream_sha: ${{ needs.check.outputs.upstream_sha }}
+      strip_mode: r8+native
+    secrets: inherit

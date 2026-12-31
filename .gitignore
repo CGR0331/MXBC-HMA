@@ -1,0 +1,8 @@
+/out/
+/.vendor-git/
+/vendor/.git
+__pycache__/
+*.pyc
+*.log
+/vendor/
+/state/.cache/
