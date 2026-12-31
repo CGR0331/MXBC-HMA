@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 out/ 里的构建产物整理成可直接发 Releases 的资源文件（带版本与短 sha 命名）
+# Release 只发 KSU/Magisk 模块 zip；管理器 apk、so、dex 属中间产物，留在 out/ 随 Artifacts 留档
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,12 +13,6 @@ if [ ! -d "$OUT_DIR" ]; then
   exit 1
 fi
 
-SHA="${UPSTREAM_SHA:-}"
-if [ -z "$SHA" ]; then
-  SHA="$(cat vendor/.upstream-sha 2>/dev/null || echo unknown)"
-fi
-SHORT="$(printf '%s' "$SHA" | cut -c1-8)"
-
 VER="unknown"
 if [ -f vendor/version.properties ]; then
   VER="$(sed -n 's/^versionName=//p' vendor/version.properties | head -n 1)"
@@ -31,26 +25,16 @@ mkdir -p "$ASSET_DIR"
 count=0
 while IFS= read -r f; do
   [ -z "$f" ] && continue
-  base="$(basename "$f")"
-  case "$base" in
-    *.apk)
-      case "$f" in
-        *zygote*) target="HMA-OSS-UID-zygote-v${VER}.apk" ;;
-        *) target="HMA-OSS-UID-manager-v${VER}.apk" ;;
-      esac
-      ;;
-    *.so) target="HMA-OSS-UID-arm64-v8a-v${VER}.so" ;;
-    *.zip) target="HMA-OSS-UID-v${VER}.zip" ;;
-    *) target="HMA-OSS-UID-v${VER}-${base}" ;;
-  esac
+  target="HMA-OSS-UID-v${VER}.zip"
   cp -a "$f" "$ASSET_DIR/$target"
   count=$((count + 1))
-  echo "[ok] $target  <-  $f"
-done < <(find "$OUT_DIR" -type f \( -name "*.apk" -o -name "*.so" -o -name "*.zip" \) | sort)
+  echo "[ok] Release 资源: $target  <-  $f"
+done < <(find "$OUT_DIR" -type f -name "*.zip" | sort)
 
 if [ "$count" -eq 0 ]; then
-  echo "[error] out/ 里没有 apk 或 so 产物"
+  echo "[error] out/ 里没有模块 zip，检查「打包 Magisk 模块 zip」步骤"
   exit 1
 fi
 
-echo "[ok] 已整理 $count 个发布资源到 release-assets/"
+echo "[ok] 发布资源就绪：$count 个模块包"
+echo "[info] 管理器 apk / so / dex 留在 out/，随 Artifacts 留档"

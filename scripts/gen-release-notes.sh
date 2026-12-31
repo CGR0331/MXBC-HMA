@@ -83,10 +83,11 @@ fi
     echo "- 产物将在构建完成后附在本 Release 的资源里"
   fi
   echo
-  echo "## 安装提示"
+  echo "## 刷入方式"
   echo
-  echo "- 管理器 APK：直接安装，应用名为「隐藏应用」"
-  echo "- zygote 后端 APK 与 arm64-v8a.so：模块内部使用，刷入 Magisk 模块时由模块自带"
+  echo "- 下载本 Release 的模块 zip，在 Magisk / KernelSU / APatch 的模块安装里选它刷入"
+  echo "- 模块自带管理器 APK（应用名「隐藏应用」），刷入过程中自动安装"
+  echo "- 管理器 APK 与 arm64-v8a.so 属模块内部组件，已经打进 zip，单独下载省去"
 } >"$OUT"
 
 echo "[ok] Release 说明已生成: $OUT（补丁 ${PATCH_COUNT} 个，文件 ${FILE_COUNT} 个）"

@@ -7,7 +7,7 @@
 
 ```text
 本仓库                 构建时                          产物
-├── upstream.json  ──►  git clone 上游（浅克隆+子模块） ──► APK + so
+├── upstream.json  ──►  git clone 上游（浅克隆+子模块） ──► 模块 zip
 ├── patches/*.patch ─►  按 series 顺序打补丁
 ├── patches/base/   ─►  补丁基线（三方合并用）
 ├── scripts/        ─►  同步 / 打补丁 / 去日志 / 编译 / 收产物 / 记录
@@ -27,11 +27,11 @@
 1. `检查上游更新`：`scripts/check-upstream.sh` 用 `git ls-remote` 比对 `state/upstream-sha.txt`；手动触发时可勾选「上游无更新也强制构建」。
 2. `去日志编译并发布`：拉上游 → 打补丁 → 去日志 → 编译 → 产物发 **Releases**（tag `v<版本>-<短sha>`）+ 同时传 Artifacts。
 
-Release 资源：
+Release 资源（只发模块包）：
 
-- `HMA-OSS-UID-manager-<版本>-<短sha>.apk`（管理器，应用名「隐藏应用」）
-- `HMA-OSS-UID-zygote-<版本>-<短sha>.apk`（zygote 后端）
-- `HMA-OSS-UID-arm64-v8a-<版本>-<短sha>.so`（native 后端）
+- `HMA-OSS-UID-v<版本>.zip` —— Magisk / KernelSU / APatch 模块，内含 `module.prop`、`customize.sh`、`customize.d/`、`classes.dex`、`manager.apk`（应用名「隐藏应用」）、`zygisk/arm64-v8a.so`、`migration/`
+
+管理器 apk、zygote apk、so 属中间产物，随 Actions 的 Artifacts 留档，刷模块时模块自带。
 
 Release 说明由 `scripts/gen-release-notes.sh` 生成：上游仓库/分支/提交/版本号、**本仓库相对上游的修改清单**（`patches/CHANGES.md`）、补丁明细表、产物列表。
 
