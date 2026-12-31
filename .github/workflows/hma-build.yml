@@ -209,9 +209,6 @@ jobs:
       - name: 编译（native + APK）
         run: bash scripts/build.sh
 
-      - name: 收集产物
-        run: bash scripts/collect-artifacts.sh
-
       - name: 打包 Magisk 模块 zip
         run: |
           set -euo pipefail
@@ -241,6 +238,9 @@ jobs:
           ls -la publication-output
           echo "MODULE_ZIP=${ZIP_NAME}" >> "$GITHUB_ENV"
           echo "MODULE_VER=v${VER}" >> "$GITHUB_ENV"
+
+      - name: 收集产物
+        run: bash scripts/collect-artifacts.sh
 
       - name: 整理发布资源
         run: bash scripts/prepare-release.sh
