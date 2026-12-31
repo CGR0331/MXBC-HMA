@@ -1,8 +1,8 @@
 {
   "upstream_sha": "a4e8c853a64e8fd996ed2a0c9f1b28add3809ff9",
-  "run_number": "12",
-  "artifact_digest": "06b9439600ac267d6e69d207d5c38bc61efd7e8d6411c1cd4d3e7dd07645d7ac",
-  "built_at": "2026-12-31T04:02:02Z",
+  "run_number": "14",
+  "artifact_digest": "1fb843244bd421c57cad115dcc06b82fa3235309959c3539d3ff37b94edf54f9",
+  "built_at": "2026-12-31T04:26:51Z",
   "repository": "CGR0331/MXBC",
   "actor": "CGR0331"
 }
