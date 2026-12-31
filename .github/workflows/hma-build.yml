@@ -121,6 +121,13 @@ jobs:
           echo "[ok] 上游提交 $UPSTREAM_SHA"
           echo "[ok] 文件数 $(find vendor -type f | wc -l)"
 
+      - name: 对齐上游发布版本
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scripts/resolve-upstream-version.sh
+          echo "[ok] 版本已对齐上游 Release: ${UPSTREAM_VERSION:-unknown} / ${UPSTREAM_VERSION_CODE:-unknown}"
+
       - name: 套用补丁
         run: bash scripts/apply-patches.sh
 

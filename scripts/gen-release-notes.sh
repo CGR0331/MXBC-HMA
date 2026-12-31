@@ -50,6 +50,7 @@ fi
   echo "| 上游仓库 | ${UP_REPO} |"
   echo "| 上游分支 | ${UP_BRANCH} |"
   echo "| 上游提交 | \`${SHA}\` |"
+  echo "| 上游发布版 | ${UPSTREAM_RELEASE_TAG:-unknown} |"
   echo "| 上游版本名 | ${UP_VER} |"
   echo "| 上游 versionCode | ${UP_CODE} |"
   echo "| 构建时间 | $(date -u +%FT%TZ) |"

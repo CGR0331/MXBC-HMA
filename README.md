@@ -27,6 +27,8 @@
 1. `检查上游更新`：`scripts/check-upstream.sh` 用 `git ls-remote` 比对 `state/upstream-sha.txt`；手动触发时可勾选「上游无更新也强制构建」。
 2. `去日志编译并发布`：拉上游 → 打补丁 → 去日志 → 编译 → 产物发 **Releases**（tag `v<版本>-<短sha>`）+ 同时传 Artifacts。
 
+版本号规则：构建时读上游**已发布的 Release**（`releases/latest`），用它的版本名与 versionCode 覆盖构建版本；上游 master 上待发布的开发号只作参考。
+
 Release 资源（只发模块包）：
 
 - `HMA-OSS-UID-v<版本>.zip` —— Magisk / KernelSU / APatch 模块，内含 `module.prop`、`customize.sh`、`customize.d/`、`classes.dex`、`manager.apk`（应用名「隐藏应用」）、`zygisk/arm64-v8a.so`、`migration/`
@@ -39,7 +41,10 @@ Release 说明由 `scripts/gen-release-notes.sh` 生成：上游仓库/分支/�
 
 | 补丁 | 内容 |
 |---|---|
-| `patches/0001-hide-app-and-remove-logs.patch` | APK 名改「隐藏应用」；首页状态行固定「HMA-OSS UID 正在工作」；日志入口隐藏、日志文件不创建、日志接口停用、native 日志宏静音（构建期） |
+| `patches/0001-hide-app-and-remove-logs.patch` | APK 名改「隐藏应用」；首页状态行固定「HMA-OSS UID 正在工作」；日志入口隐藏、日志文件不创建、日志接口停用 |
+| `patches/0002-self-update-endpoints.patch` | 模块 `updateJson`、App 更新检查、关于页仓库入口全部指向本仓库 |
+| `patches/0003-upstream-version-only.patch` | 模块版本号只取上游原值，拼接 sha 的逻辑移出 |
+| `patches/0004-module-identity.patch` | 模块名 `隐藏应用`、作者 `MiXueBingChen` |
 
 想加新需求：改 `vendor/`（构建期目录）→ `scripts/make-patch.sh 0002-描述` → 追加到 `patches/series` → 推送即自动构建。
 

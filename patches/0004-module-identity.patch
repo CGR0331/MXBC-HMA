@@ -1,0 +1,16 @@
+diff --git a/publication/module-template/module.prop b/publication/module-template/module.prop
+index a399e32..e8dfb43 100644
+--- a/publication/module-template/module.prop
++++ b/publication/module-template/module.prop
+@@ -1,9 +1,9 @@
+ id=hma_oss_zygisk
+-name=HMA-OSS UID
++name=隐藏应用
+ version=@MODULE_VERSION@
+ versionCode=@VERSION_CODE@
+ minSdkVersion=29
+-author=frknkrc44 & Moderate-Qi & qiulai22
++author=MiXueBingChen
+ updateJson=https://raw.githubusercontent.com/CGR0331/MXBC/main/update.json
+ description=[⏳ 启动中]
+ entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry

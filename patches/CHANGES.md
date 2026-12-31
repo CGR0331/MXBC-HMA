@@ -41,3 +41,16 @@
 
 ### 8. 模块更新数据
 - 仓库根 `update.json` 由构建流程自动生成并提交，`zipUrl` 指向本仓库 Release 里的模块 zip，`changelog` 指向对应 Release 页面
+
+## 0004-module-identity.patch
+
+### 9. 模块身份
+- `publication/module-template/module.prop`：`name` 由 `HMA-OSS UID` 改为 **隐藏应用**
+- `publication/module-template/module.prop`：`author` 固定为 **MiXueBingChen**
+
+## 版本号规则
+
+构建时由 `scripts/resolve-upstream-version.sh` 读上游**已发布的 Release**（`releases/latest`），把 `versionName`、`versionCode` 覆盖进 `vendor/version.properties`：
+
+- 上游发 `v1.7-xxxxxxxx` → 本仓库构建 `v1.7`，`versionCode` 取该 Release 模块包 `module.prop` 的原值（`1000070`）
+- 上游 master 上待发布的开发号（例如 `version.properties` 里的 `1.8`）只作参考，构建取用值为 Release 号
