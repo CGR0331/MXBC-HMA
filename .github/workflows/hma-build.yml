@@ -10,13 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       strip_mode:
-        description: 去日志方式
+        description: 去日志方式（保持默认那项最省心）
         type: choice
         options:
-          - r8+native
-          - r8
-          - all+source
-        default: r8+native
+          - Java + 原生层（推荐）
+          - 只清 Java 层（R8）
+          - 全清：Java + 原生 + 源码
+        default: Java + 原生层（推荐）
       force_build:
         description: 上游无更新也强制构建一次
         type: boolean
@@ -83,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      STRIP_MODE: ${{ inputs.strip_mode || 'r8+native' }}
+      STRIP_MODE: ${{ inputs.strip_mode || 'Java + 原生层（推荐）' }}
     steps:
       - name: 检出本仓库
         uses: actions/checkout@v4

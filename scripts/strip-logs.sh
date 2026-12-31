@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # 去日志处理：Java/Kotlin 侧走 R8 规则抹除，native 侧把 LOGE/LOGI 宏改成空实现。
 #
-# 用法:
-#   bash scripts/strip-logs.sh            # 默认 r8+native
-#   bash scripts/strip-logs.sh r8         # 只注入 R8 规则（Kotlin/Java 日志）
-#   bash scripts/strip-logs.sh r8+native  # R8 规则 + native 宏静音
-#   bash scripts/strip-logs.sh all+source # 上面的基础上再做源码行级剔除
+# 用法（中文选项与英文档位同样可用）:
+#   bash scripts/strip-logs.sh                                    # 默认 Java + 原生层
+#   bash scripts/strip-logs.sh "只清 Java 层（R8）"                # 只注入 R8 规则（Kotlin/Java 日志）
+#   bash scripts/strip-logs.sh "Java + 原生层（推荐）"            # R8 规则 + native 宏静音
+#   bash scripts/strip-logs.sh "全清：Java + 原生 + 源码"          # 上面基础上再做源码行级剔除
+#   英文档位 r8 / native / r8+native / all+source 同样认
 #
 # 幂等：重复执行结果一致；处理只发生在 vendor/ 工作树，构建结束后不提交。
 set -euo pipefail
@@ -15,6 +16,13 @@ cd "$ROOT"
 
 VENDOR="$ROOT/vendor"
 MODE="${1:-r8+native}"
+
+# 工作流里的中文选项映射到内部档位，保证手机端点选项就能跑
+case "$MODE" in
+  "只清 Java 层（R8）" | "只清 Java 层(R8)" | "R8") MODE="r8" ;;
+  "Java + 原生层（推荐）" | "Java + 原生层(推荐)" | "Java+原生层") MODE="r8+native" ;;
+  "全清：Java + 原生 + 源码" | "全清:Java + 原生 + 源码" | "全清") MODE="all+source" ;;
+esac
 
 if [ ! -d "$VENDOR" ]; then
   echo "[error] vendor/ 缺失，先跑 scripts/sync-upstream.sh"
