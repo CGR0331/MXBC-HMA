@@ -120,7 +120,6 @@ jobs:
           fi
           echo "[ok] 上游提交 $UPSTREAM_SHA"
           echo "[ok] 文件数 $(find vendor -type f | wc -l)"
-          echo "HMA_BUILD_SUFFIX=${UPSTREAM_SHA:0:8}" >> "$GITHUB_ENV"
 
       - name: 套用补丁
         run: bash scripts/apply-patches.sh
@@ -219,7 +218,7 @@ jobs:
           cd vendor
           VER="$(sed -n 's/^versionName=//p' version.properties | head -n 1)"
           SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
-          ZIP_NAME="HMA-OSS-UID-v${VER}-${SHORT}.zip"
+          ZIP_NAME="HMA-OSS-UID-v${VER}.zip"
           MANAGER="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           BACKEND="$(find zygote/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           NATIVE="uid-native/build/arm64-v8a.so"
@@ -255,7 +254,7 @@ jobs:
           VER="$(sed -n 's/^versionName=//p' vendor/version.properties | head -n 1)"
           CODE="$(sed -n 's/^versionCode=//p' vendor/version.properties | head -n 1)"
           SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
-          TAG="v${VER}-${SHORT}"
+          TAG="v${VER}"
           echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
           jq -n \
             --arg v "$TAG" \
@@ -283,13 +282,13 @@ jobs:
           set -euo pipefail
           VER="$(sed -n 's/^versionName=//p' vendor/version.properties | head -n 1)"
           SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
-          TAG="${RELEASE_TAG:-v${VER}-${SHORT}}"
+          TAG="${RELEASE_TAG:-v${VER}}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "[info] 已存在同名 Release，先删除再重建"
             gh release delete "$TAG" --yes --cleanup-tag || true
           fi
           gh release create "$TAG" \
-            --title "HMA-OSS 去日志版 v${VER} (${SHORT})" \
+            --title "HMA-OSS 去日志版 v${VER}" \
             --notes-file release-notes.md \
             release-assets/*
 

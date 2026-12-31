@@ -1,0 +1,24 @@
+diff --git a/package_uid_payload.py b/package_uid_payload.py
+index 28d3a84..5f6b685 100644
+--- a/package_uid_payload.py
++++ b/package_uid_payload.py
+@@ -19,16 +19,9 @@ if version_file.exists():
+ 
+ base_version = version_props.get('versionName', '1.0')
+ base_code = int(version_props.get('versionCode', '1000000'))
+-suffix = os.environ.get('HMA_BUILD_SUFFIX', '').strip()
+-if not suffix:
+-    try:
+-        suffix = subprocess.check_output(
+-            ['git', 'rev-parse', '--short=8', 'HEAD'], cwd=root, text=True
+-        ).strip()
+-    except Exception:
+-        suffix = 'local'
+-app_version = f'{base_version}-{suffix}'
+-module_version = 'v' + app_version
++# MXBC: 版本号完全沿用上游 version.properties，不拼接 sha、不自行递增
++app_version = base_version
++module_version = 'v' + base_version
+ version_code = os.environ.get('HMA_VERSION_CODE', '').strip() or str(base_code)
+ 
+ module_prop = (root / 'publication/module-template/module.prop').read_text()

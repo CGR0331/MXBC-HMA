@@ -35,13 +35,13 @@ while IFS= read -r f; do
   case "$base" in
     *.apk)
       case "$f" in
-        *zygote*) target="HMA-OSS-UID-zygote-${VER}-${SHORT}.apk" ;;
-        *) target="HMA-OSS-UID-manager-${VER}-${SHORT}.apk" ;;
+        *zygote*) target="HMA-OSS-UID-zygote-v${VER}.apk" ;;
+        *) target="HMA-OSS-UID-manager-v${VER}.apk" ;;
       esac
       ;;
-    *.so) target="HMA-OSS-UID-arm64-v8a-${VER}-${SHORT}.so" ;;
-    *.zip) target="HMA-OSS-UID-v${VER}-${SHORT}.zip" ;;
-    *) target="HMA-OSS-UID-${VER}-${SHORT}-${base}" ;;
+    *.so) target="HMA-OSS-UID-arm64-v8a-v${VER}.so" ;;
+    *.zip) target="HMA-OSS-UID-v${VER}.zip" ;;
+    *) target="HMA-OSS-UID-v${VER}-${base}" ;;
   esac
   cp -a "$f" "$ASSET_DIR/$target"
   count=$((count + 1))

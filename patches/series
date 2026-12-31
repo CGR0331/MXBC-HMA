@@ -3,3 +3,4 @@
 # 0001-example.patch
 0001-hide-app-and-remove-logs.patch
 0002-self-update-endpoints.patch
+0003-upstream-version-only.patch
