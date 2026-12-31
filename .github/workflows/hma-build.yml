@@ -116,6 +116,7 @@ jobs:
           fi
           echo "[ok] 上游提交 $UPSTREAM_SHA"
           echo "[ok] 文件数 $(find vendor -type f | wc -l)"
+          echo "HMA_BUILD_SUFFIX=${UPSTREAM_SHA:0:8}" >> "$GITHUB_ENV"
 
       - name: 套用补丁
         run: bash scripts/apply-patches.sh
@@ -144,6 +145,23 @@ jobs:
           echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
           echo "[ok] NDK: $NDK_DIR"
+
+      - name: 补齐 Android SDK 组件
+        continue-on-error: true
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            echo "[warn] sdkmanager 缺失，跳过组件安装"
+            exit 0
+          fi
+          yes | "$SM" --licenses >/dev/null 2>&1 || true
+          for pkg in "platforms;android-37" "build-tools;36.0.0" "platform-tools"; do
+            echo "[info] 安装 $pkg"
+            "$SM" "$pkg" >/dev/null 2>&1 || echo "[warn] $pkg 安装跳过"
+          done
+          ls "$SDK/platforms" 2>/dev/null || true
+          ls "$SDK/build-tools" 2>/dev/null || true
 
       - name: 准备 local.properties
         run: |
@@ -184,11 +202,58 @@ jobs:
       - name: 收集产物
         run: bash scripts/collect-artifacts.sh
 
+      - name: 打包 Magisk 模块 zip
+        run: |
+          set -euo pipefail
+          cd vendor
+          VER="$(sed -n 's/^versionName=//p' version.properties | head -n 1)"
+          SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
+          ZIP_NAME="HMA-OSS-UID-v${VER}-${SHORT}.zip"
+          MANAGER="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          BACKEND="$(find zygote/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          NATIVE="uid-native/build/arm64-v8a.so"
+          HELPER="publication/manager-migration/dex/classes.dex"
+          [ -n "$MANAGER" ] || { echo "::error::缺少 manager apk"; exit 1; }
+          [ -n "$BACKEND" ] || { echo "::error::缺少 backend apk"; exit 1; }
+          [ -f "$NATIVE" ]  || { echo "::error::缺少 arm64-v8a.so"; exit 1; }
+          [ -f "$HELPER" ]  || { echo "::error::缺少 migration helper dex"; exit 1; }
+          mkdir -p release-input
+          keytool -exportcert -keystore "$HOME/.android/debug.keystore" \
+            -alias androiddebugkey -storepass android \
+            -file release-input/manager-cert.der
+          python3 publication/package_module.py \
+            --manager "$MANAGER" \
+            --backend "$BACKEND" \
+            --native "$NATIVE" \
+            --helper "$HELPER" \
+            --certificate release-input/manager-cert.der \
+            --output "publication-output/${ZIP_NAME}"
+          ls -la publication-output
+          echo "MODULE_ZIP=${ZIP_NAME}" >> "$GITHUB_ENV"
+          echo "MODULE_VER=v${VER}" >> "$GITHUB_ENV"
+
       - name: 整理发布资源
         run: bash scripts/prepare-release.sh
 
       - name: 生成 Release 说明
         run: bash scripts/gen-release-notes.sh release-notes.md
+
+      - name: 生成 update.json
+        run: |
+          set -euo pipefail
+          VER="$(sed -n 's/^versionName=//p' vendor/version.properties | head -n 1)"
+          CODE="$(sed -n 's/^versionCode=//p' vendor/version.properties | head -n 1)"
+          SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
+          TAG="v${VER}-${SHORT}"
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          jq -n \
+            --arg v "$TAG" \
+            --argjson c "${CODE:-1000000}" \
+            --arg zip "https://github.com/CGR0331/MXBC/releases/download/${TAG}/${MODULE_ZIP}" \
+            --arg log "https://github.com/CGR0331/MXBC/releases/tag/${TAG}" \
+            '{version: $v, versionCode: $c, zipUrl: $zip, changelog: $log}' \
+            > update.json
+          cat update.json
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
@@ -207,7 +272,7 @@ jobs:
           set -euo pipefail
           VER="$(sed -n 's/^versionName=//p' vendor/version.properties | head -n 1)"
           SHORT="$(printf '%s' "$UPSTREAM_SHA" | cut -c1-8)"
-          TAG="v${VER}-${SHORT}"
+          TAG="${RELEASE_TAG:-v${VER}-${SHORT}}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "[info] 已存在同名 Release，先删除再重建"
             gh release delete "$TAG" --yes --cleanup-tag || true
@@ -225,7 +290,7 @@ jobs:
         run: |
           git config user.name "mxbc-bot"
           git config user.email "mxbc-bot@users.noreply.github.com"
-          git add build-meta.json CHANGELOG.md state/upstream-sha.txt
+          git add build-meta.json CHANGELOG.md state/upstream-sha.txt update.json
           SHORT="$(printf '%s' "${UPSTREAM_SHA}" | cut -c1-8)"
           git commit -m "chore: HMA-OSS去日志构建 ${GITHUB_RUN_NUMBER} @ ${SHORT}" || echo "[info] 无待提交内容"
           git push

@@ -40,12 +40,13 @@ while IFS= read -r f; do
       esac
       ;;
     *.so) target="HMA-OSS-UID-arm64-v8a-${VER}-${SHORT}.so" ;;
+    *.zip) target="HMA-OSS-UID-v${VER}-${SHORT}.zip" ;;
     *) target="HMA-OSS-UID-${VER}-${SHORT}-${base}" ;;
   esac
   cp -a "$f" "$ASSET_DIR/$target"
   count=$((count + 1))
   echo "[ok] $target  <-  $f"
-done < <(find "$OUT_DIR" -type f \( -name "*.apk" -o -name "*.so" \) | sort)
+done < <(find "$OUT_DIR" -type f \( -name "*.apk" -o -name "*.so" -o -name "*.zip" \) | sort)
 
 if [ "$count" -eq 0 ]; then
   echo "[error] out/ 里没有 apk 或 so 产物"

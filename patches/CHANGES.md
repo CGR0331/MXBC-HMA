@@ -32,3 +32,12 @@
 
 ### 6. R8 编译期去日志（构建期处理，不进补丁）
 - 向 `*/proguard-rules.pro` 注入 `-assumenosideeffects` 规则，release 编译期抹掉残留的 `android.util.Log` / `PrintStream` 调用
+## 0002-self-update-endpoints.patch
+
+### 7. 更新地址全部指向本仓库
+- `publication/module-template/module.prop`：`updateJson` 由 `qiulai22/hma-oss-uid/master/update.json` 改为 `raw.githubusercontent.com/CGR0331/MXBC/main/update.json`
+- `app/.../data/AppConstants.kt`：`UPDATE_CHECK_URL` 由上游 releases API 改为 `api.github.com/repos/CGR0331/MXBC/releases/latest`
+- `app/.../ui/fragment/AboutFragment.kt`：关于页 GitHub 入口改为 `github.com/CGR0331/MXBC`
+
+### 8. 模块更新数据
+- 仓库根 `update.json` 由构建流程自动生成并提交，`zipUrl` 指向本仓库 Release 里的模块 zip，`changelog` 指向对应 Release 页面

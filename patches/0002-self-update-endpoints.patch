@@ -1,0 +1,39 @@
+diff --git a/app/src/main/java/icu/nullptr/hidemyapplist/data/AppConstants.kt b/app/src/main/java/icu/nullptr/hidemyapplist/data/AppConstants.kt
+index c5adc0a..56d5b7b 100644
+--- a/app/src/main/java/icu/nullptr/hidemyapplist/data/AppConstants.kt
++++ b/app/src/main/java/icu/nullptr/hidemyapplist/data/AppConstants.kt
+@@ -18,7 +18,7 @@ object AppConstants {
+         R.mipmap.ic_launcher_alt_4 to COMPONENT_NAME_ALT_4,
+     )
+ 
+-    const val UPDATE_CHECK_URL = "https://api.github.com/repos/qiulai22/hma-oss-uid/releases/latest"
++    const val UPDATE_CHECK_URL = "https://api.github.com/repos/CGR0331/MXBC/releases/latest"
+ 
+     const val APP_CONFIG_MODE_SINGLE = 0
+     const val APP_CONFIG_MODE_BULK_CONFIG = 1
+diff --git a/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt b/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt
+index 3d654d4..1b225b3 100644
+--- a/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt
++++ b/app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt
+@@ -74,7 +74,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
+                 linkGithub.background.alpha = 0xAA
+             }
+ 
+-            setOnClickUrl(linkGithub, "https://github.com/qiulai22/hma-oss-uid")
++            setOnClickUrl(linkGithub, "https://github.com/CGR0331/MXBC")
+ 
+             appInfoTop.backgroundTintList = tint
+             (appName.parent as View).backgroundTintList = tint
+diff --git a/publication/module-template/module.prop b/publication/module-template/module.prop
+index 37bc626..a399e32 100644
+--- a/publication/module-template/module.prop
++++ b/publication/module-template/module.prop
+@@ -4,7 +4,7 @@ version=@MODULE_VERSION@
+ versionCode=@VERSION_CODE@
+ minSdkVersion=29
+ author=frknkrc44 & Moderate-Qi & qiulai22
+-updateJson=https://raw.githubusercontent.com/qiulai22/hma-oss-uid/master/update.json
++updateJson=https://raw.githubusercontent.com/CGR0331/MXBC/main/update.json
+ description=[⏳ 启动中]
+ entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
+ attachNativeLibs=false
