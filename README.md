@@ -18,13 +18,22 @@
 
 ## 两条工作流
 
-| 工作流 | 文件 | 触发 | 作用 |
-|---|---|---|---|
-| **HMA去掉日志构建** | `.github/workflows/hma-build.yml` | 手动 / `patches/**` `scripts/**` `upstream.json` 推送 / 上游检查调用 | 拉上游 → 打补丁 → 去日志 → 编译 → 上传产物 → 记录 sha |
-| 上游更新检查 | `.github/workflows/sync-upstream.yml` | 每 6 小时 + 手动 | 只比对上游最新 commit，与 `state/upstream-sha.txt` 不同就自动调用上面那条 |
+| 工作流 | 触发 | 作用 |
+|---|---|---|
+| **HMA-OSS去掉日志构建**（`.github/workflows/hma-build.yml`） | 每天 UTC 16:00（北京 00:00）自动轮检 / 手动 / 推送 `patches/**` `scripts/**` `upstream.json` | 比对上游最新 commit → 有变化就拉源码、打补丁、去日志、编译、发 Releases |
 
-产物：Actions run → **Artifacts** → `HMA-STRIPLOGS-<run_number>`
-内含 `HMA-OSS-<版本>-release.apk`、`zygote-release.apk`、`arm64-v8a.so`。
+单条工作流内含两个 job：
+
+1. `检查上游更新`：`scripts/check-upstream.sh` 用 `git ls-remote` 比对 `state/upstream-sha.txt`；手动触发时可勾选「上游无更新也强制构建」。
+2. `去日志编译并发布`：拉上游 → 打补丁 → 去日志 → 编译 → 产物发 **Releases**（tag `v<版本>-<短sha>`）+ 同时传 Artifacts。
+
+Release 资源：
+
+- `HMA-OSS-UID-manager-<版本>-<短sha>.apk`（管理器，应用名「隐藏应用」）
+- `HMA-OSS-UID-zygote-<版本>-<短sha>.apk`（zygote 后端）
+- `HMA-OSS-UID-arm64-v8a-<版本>-<短sha>.so`（native 后端）
+
+Release 说明由 `scripts/gen-release-notes.sh` 生成：上游仓库/分支/提交/版本号、**本仓库相对上游的修改清单**（`patches/CHANGES.md`）、补丁明细表、产物列表。
 
 ## 当前补丁
 

@@ -6,3 +6,5 @@ __pycache__/
 *.log
 /vendor/
 /state/.cache/
+/release-assets/
+/release-notes.md
