@@ -20,7 +20,16 @@
 
 | 工作流 | 触发 | 作用 |
 |---|---|---|
-| **HMA-OSS去掉日志构建**（`.github/workflows/hma-build.yml`） | 每天 UTC 16:00（北京 00:00）自动轮检 / 手动 / 推送 `patches/**` `scripts/**` `upstream.json` | 比对上游最新 commit → 有变化就拉源码、打补丁、去日志、编译、发 Releases |
+| **HMA-OSS去掉日志构建**（`.github/workflows/hma-build.yml`） | 仅手动 `workflow_dispatch` | 比对上游最新 commit → 拉源码、打补丁、改包名与署名、去日志、编译、发 Releases |
+
+## 构建期改造（都在 vendor/ 里做，不进仓库）
+
+| 步骤 | 脚本 | 内容 |
+|---|---|---|
+| 套用补丁 | `scripts/apply-patches.sh` | 按 `patches/series` 顺序应用 |
+| 改包名 | `scripts/rename-package.sh` | `org.frknkrc44.hma_oss` → `com.ycyy.app`，含源码目录迁移、Manifest、navigation 图、strings、`module.prop` 的 entrypoint、`action.sh` 的 PKG/ACTIVITY、proguard 规则与 assets 脚本；改完复核旧包名 0 处 |
+| 改署名 | `scripts/apply-branding.sh` | 关于页正文维护者 → 蜜雪冰陈；开发者列表里 qiulai22 那条的显示名与主页换成当前维护者 |
+| 去日志 | `scripts/strip-logs.sh` | R8 规则 + native 宏静音 |
 
 单条工作流内含两个 job：
 

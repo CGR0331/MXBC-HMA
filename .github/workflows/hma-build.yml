@@ -1,12 +1,9 @@
 name: HMA-OSS去掉日志构建
 
-# 每天自动轮检上游是否更新；有更新就用「去日志 + 本仓库补丁」重新构建，
-# 并把产物直接发到 Releases 方便下载。仓库里不保存上游源码，构建时现场拉取。
+# 手动触发；构建时现场拉上游，套补丁后再改包名（org.frknkrc44.hma_oss -> com.ycyy.app）
+# 与关于页署名，最后去日志编译，产物发 Releases。仓库里不保存上游源码。
 
 on:
-  schedule:
-    # UTC 16:00 = 北京时间 00:00，每天一次
-    - cron: "0 16 * * *"
   workflow_dispatch:
     inputs:
       strip_mode:
@@ -21,12 +18,6 @@ on:
         description: 上游无更新也强制构建一次
         type: boolean
         default: true
-  push:
-    paths:
-      - "patches/**"
-      - "scripts/**"
-      - "upstream.json"
-      - ".github/workflows/hma-build.yml"
 
 permissions:
   contents: write
@@ -130,6 +121,12 @@ jobs:
 
       - name: 套用补丁
         run: bash scripts/apply-patches.sh
+
+      - name: 改包名（org.frknkrc44.hma_oss -> com.ycyy.app）
+        run: bash scripts/rename-package.sh
+
+      - name: 改关于页署名
+        run: bash scripts/apply-branding.sh
 
       - name: 去日志处理
         run: |
@@ -266,8 +263,8 @@ jobs:
           jq -n \
             --arg v "$TAG" \
             --argjson c "${CODE:-1000000}" \
-            --arg zip "https://github.com/CGR0331/MXBC/releases/download/${TAG}/${MODULE_ZIP}" \
-            --arg log "https://github.com/CGR0331/MXBC/releases/tag/${TAG}" \
+            --arg zip "https://github.com/CGR0331/MXBC-HMA/releases/download/${TAG}/${MODULE_ZIP}" \
+            --arg log "https://github.com/CGR0331/MXBC-HMA/releases/tag/${TAG}" \
             '{version: $v, versionCode: $c, zipUrl: $zip, changelog: $log}' \
             > update.json
           cat update.json
