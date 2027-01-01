@@ -71,20 +71,29 @@ edit("app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt", [
     ('"https://github.com/qiulai22"', f'"{HOMEPAGE}"'),
 ])
 
-# 3) 模块更新检查地址里的仓库名（老仓库名指向已改名，会 404）
-for rel in (
-    "publication/module-template/module.prop",
-    "publication/module-template/migration/manager-migration.sh",
-    "update.json",
-):
-    path = os.path.join(vendor, rel)
-    if not os.path.isfile(path):
-        continue
-    text = open(path, encoding="utf-8", errors="surrogateescape").read()
-    new = text.replace("CGR0331/MXBC/", "CGR0331/MXBC-HMA/").replace("CGR0331/MXBC/releases", "CGR0331/MXBC-HMA/releases")
-    if new != text:
-        open(path, "w", encoding="utf-8", errors="surrogateescape", newline="").write(new)
-        changed.append(rel)
+# 3) 全仓库角本里指向本仓库的地址统一到 MXBC-HMA（老名字指向已改名，会 404）
+#    覆盖 UPDATE_CHECK_URL、关于页 GitHub 链接、module.prop 的 updateJson 等
+import re as _re
+
+REPO_OLD = _re.compile(r"CGR0331/MXBC(?!-HMA)")
+
+for base, dirs, files in os.walk(vendor):
+    dirs[:] = [d for d in dirs if d not in {".git", "build", ".gradle", ".idea"}]
+    for name in files:
+        if os.path.splitext(name)[1].lower() in {".png", ".jpg", ".webp", ".so", ".apk", ".jar", ".dex"}:
+            continue
+        path = os.path.join(base, name)
+        try:
+            raw = open(path, "rb").read()
+        except OSError:
+            continue
+        if b"CGR0331/MXBC" not in raw:
+            continue
+        text = raw.decode("utf-8", errors="surrogateescape")
+        new = REPO_OLD.sub("CGR0331/MXBC-HMA", text)
+        if new != text:
+            open(path, "w", encoding="utf-8", errors="surrogateescape", newline="").write(new)
+            changed.append(os.path.relpath(path, vendor))
 
 print(f"[ok] 文案改动文件 {len(changed)} 个: {', '.join(sorted(set(changed))) or '（无变化）'}")
 
