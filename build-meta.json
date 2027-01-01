@@ -1,8 +1,14 @@
 {
   "upstream_sha": "a4e8c853a64e8fd996ed2a0c9f1b28add3809ff9",
-  "run_number": "18",
-  "artifact_digest": "f602e11186dee4702a504282b6c0ba87e6e1c0b62b7831cf5f314e7085b4d752",
-  "built_at": "2027-01-01T02:15:26Z",
+  "run_number": "19",
+  "artifact_digest": "941163d1e6bb3e95b9c253c6688d80c2d873f95d904c7cfdb873259f2c39d774",
+  "built_at": "2027-01-01T02:32:16Z",
   "repository": "CGR0331/MXBC-HMA",
-  "actor": "CGR0331"
+  "actor": "CGR0331",
+  "package_name": "com.ycyy.app",
+  "module_name": "隐藏应用",
+  "module_author": "MiXueBingChen",
+  "module_entrypoint": "com.ycyy.app.zygote.ZygoteEntry",
+  "patches": "4",
+  "strip_mode": "Java + 原生层（推荐）"
 }
