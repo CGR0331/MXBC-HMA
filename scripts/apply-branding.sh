@@ -71,6 +71,21 @@ edit("app/src/main/java/org/frknkrc44/hma_oss/ui/fragment/AboutFragment.kt", [
     ('"https://github.com/qiulai22"', f'"{HOMEPAGE}"'),
 ])
 
+# 3) 模块更新检查地址里的仓库名（老仓库名指向已改名，会 404）
+for rel in (
+    "publication/module-template/module.prop",
+    "publication/module-template/migration/manager-migration.sh",
+    "update.json",
+):
+    path = os.path.join(vendor, rel)
+    if not os.path.isfile(path):
+        continue
+    text = open(path, encoding="utf-8", errors="surrogateescape").read()
+    new = text.replace("CGR0331/MXBC/", "CGR0331/MXBC-HMA/").replace("CGR0331/MXBC/releases", "CGR0331/MXBC-HMA/releases")
+    if new != text:
+        open(path, "w", encoding="utf-8", errors="surrogateescape", newline="").write(new)
+        changed.append(rel)
+
 print(f"[ok] 文案改动文件 {len(changed)} 个: {', '.join(sorted(set(changed))) or '（无变化）'}")
 
 # 复核：只看 about_fork_description 那一行（about_dev_qiulai22 是资源键名，保留）
